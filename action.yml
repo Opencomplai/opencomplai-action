@@ -48,6 +48,15 @@ inputs:
   github-token:
     description: Token used to post the pull request comment.
     default: ${{ github.token }}
+  push:
+    description: Publish the artifact with opencomplai push after the check. Needs OPENCOMPLAI_API_KEY in the step env. A failed upload only warns; it never changes the gate.
+    default: "false"
+  push-kind:
+    description: What opencomplai push sends (scan-status or dossier-envelope).
+    default: scan-status
+  dashboard-url:
+    description: Ingest base URL for push. Empty means the OPENCOMPLAI_DASHBOARD_URL environment variable.
+    default: ""
 
 outputs:
   exit-code:
@@ -106,6 +115,20 @@ runs:
         name: ${{ inputs.artifact-name }}
         path: ${{ steps.check.outputs.artifact-file }}
         retention-days: 90
+
+    - if: inputs.push == 'true'
+      shell: bash
+      continue-on-error: true
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        OC_VERSION: ${{ inputs.version }}
+        OC_INSTALL_FROM: ${{ inputs.install-from }}
+        ARTIFACT_FILE: ${{ steps.check.outputs.artifact-file }}
+        PUSH_KIND: ${{ inputs.push-kind }}
+        DASHBOARD_URL_INPUT: ${{ inputs.dashboard-url }}
+      run: |
+        if [ -n "$DASHBOARD_URL_INPUT" ]; then export OPENCOMPLAI_DASHBOARD_URL="$DASHBOARD_URL_INPUT"; fi
+        bash "$ACTION_PATH/push.sh"
 
     - if: inputs.fail-on-error == 'true' && steps.check.outputs.exit-code != '0'
       shell: bash

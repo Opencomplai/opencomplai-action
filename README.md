@@ -54,6 +54,23 @@ check warns. Passing `--sign` through `args` is strict: a missing key then fails
 | `strict` | `false` | Apply the strict preset: `--with-gaps --scan --fail-on major --require-exemption-record --sign-if-available` |
 | `fail-on-error` | `true` | Fail the job when `check` exits non-zero |
 | `github-token` | `github.token` | Token for the comment |
+| `push` | `false` | Publish the artifact with `opencomplai push` after the check |
+| `push-kind` | `scan-status` | What `push` sends: `scan-status` or `dossier-envelope` |
+| `dashboard-url` | empty | Ingest base URL for `push`; empty means the `OPENCOMPLAI_DASHBOARD_URL` environment variable |
+
+`push: "true"` needs the `OPENCOMPLAI_API_KEY` secret in the step environment:
+
+```yaml
+      - uses: Opencomplai/opencomplai-action@<40-hex commit SHA> # v1
+        env:
+          OPENCOMPLAI_API_KEY: ${{ secrets.OPENCOMPLAI_API_KEY }}
+        with:
+          push: "true"
+          dashboard-url: https://your-dashboard-host/api/ingest
+```
+
+A failed or skipped upload only warns: it never changes the gate. Pull requests from forks get
+no secrets, so the upload is skipped there.
 
 `strict: "true"` adds its flags only when you have not already set them. Flags you set through
 `args`, `sign` or `with-gaps` win and are never passed twice. The preset adds gates; it never relaxes one.

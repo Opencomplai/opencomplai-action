@@ -54,6 +54,29 @@ jobs:
           grep -q '"result"' "$ARTIFACT"
           grep -q '<!-- opencomplai-gate -->' "$SUMMARY"
 
+  push-without-key:
+    name: push without a key is skipped, not failed
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Run the Action with push and no key
+        id: gate
+        uses: ./
+        with:
+          manifest: test/fixtures/limited/system-manifest.json
+          args: --repo-root test/fixtures/limited
+          comment: "false"
+          upload-artifact: "false"
+          push: "true"
+
+      - name: The gate result is unchanged
+        env:
+          CODE: ${{ steps.gate.outputs.exit-code }}
+        run: test "$CODE" = 0
+
   fail-on-error:
     name: fail-on-error fails the job
     runs-on: ubuntu-latest

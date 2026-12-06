@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- New `push`, `push-kind` and `dashboard-url` inputs publish the artifact with `opencomplai push`
+  after the check. A failed or skipped upload warns and never changes the gate.
+
 ## 1.0.5
 
 Points the Action at opencomplai 0.18.1.
