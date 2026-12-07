@@ -1,7 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
+Points the Action at opencomplai 0.19.0 and adds publishing to the dashboard.
+
+- Runs `opencomplai check` through `uvx`, pinned to `opencomplai==0.19.0`.
 - New `push`, `push-kind` and `dashboard-url` inputs publish the artifact with `opencomplai push`
   after the check. A failed or skipped upload warns and never changes the gate.
 
