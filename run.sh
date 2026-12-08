@@ -10,7 +10,8 @@
 #          --fail-on major --require-exemption-record --sign-if-available, each only when
 #          not already set through the flags above or OC_ARGS).
 # Out:     exit-code, summary-file, sarif-file, artifact-file in $GITHUB_OUTPUT.
-# This script always exits 0: failing the job is the caller's decision.
+# Exits 1 only when the package cannot be installed. Otherwise it exits 0:
+# failing the job on the check's exit code is the caller's decision.
 set -uo pipefail
 
 MARKER='<!-- opencomplai-gate -->'
@@ -33,6 +34,13 @@ cmd=(uvx --from "$from")
 while IFS= read -r spec; do
   [ -n "$spec" ] && cmd+=(--with "$spec")
 done <<<"${OC_WITH:-}"
+
+# An install that fails (a release not on the index yet, a bad spec) is not a gate
+# result, so fail-on-error must not hide it: fail the step here.
+if ! "${cmd[@]}" opencomplai --version; then
+  echo "::error::could not install ${from} with uvx; opencomplai check did not run"
+  exit 1
+fi
 
 read -r -a extra <<<"${OC_ARGS:-}"
 cmd+=(opencomplai check --manifest "$manifest" --output-dir "$out_dir"

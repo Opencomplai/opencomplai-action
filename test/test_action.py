@@ -22,6 +22,7 @@ needs_bash = pytest.mark.skipif(BASH is None, reason="bash not found on PATH")
 
 # Writes the summary/SARIF files named on its command line and exits with FAKE_EXIT.
 FAKE_UVX = """#!/usr/bin/env bash
+case " $* " in *" --version "*) exit "${FAKE_INSTALL_EXIT:-0}";; esac
 prev=""
 for a in "$@"; do
   if [ "$prev" = --summary-md ] && [ "${FAKE_WRITE_SUMMARY:-1}" = 1 ]; then printf '## fake summary\\n' >"$a"; fi
@@ -86,7 +87,7 @@ def _run_sh(tmp_path: Path, env: dict[str, str]) -> tuple[dict[str, str], Path]:
         capture_output=True,
         text=True,
     )
-    assert done.returncode == 0, done.stdout + done.stderr  # run.sh never fails itself
+    assert done.returncode == 0, done.stdout + done.stderr  # only an install failure exits 1
     lines = (tmp_path / "gh_output").read_text("utf-8").splitlines()
     out = dict(line.split("=", 1) for line in lines)
     return out, Path(out["summary-file"])
@@ -116,6 +117,27 @@ def test_run_sh_passes_exit_code_through(tmp_path: Path) -> None:
         )
         assert "--manifest m.json" in argv
         assert "--change-context model_retrain" in argv
+
+
+@needs_bash
+def test_run_sh_fails_the_step_when_install_fails(tmp_path: Path) -> None:
+    _shim(tmp_path / "shims", "uvx", FAKE_UVX)
+    env = _env(
+        tmp_path,
+        tmp_path / "shims",
+        FAKE_INSTALL_EXIT="1",
+        FAKE_ARGV=str(tmp_path / "argv"),
+    )
+    done = subprocess.run(
+        [BASH, (ACTION / "run.sh").as_posix()],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    assert done.returncode == 1
+    assert "::error::could not install opencomplai==0.9.0" in done.stdout
+    assert not (tmp_path / "argv").exists()  # check never ran
 
 
 @needs_bash

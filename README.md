@@ -84,8 +84,11 @@ no secrets, so the upload is skipped there.
 | `sarif-file` | SARIF file path, empty when none was written |
 | `artifact-file` | Path of `compliance-artifact.json`, empty when none was written |
 
-The Action always completes the `check` step. The job fails in a later step when `fail-on-error` is
-`true` and `exit-code` is not `0`; read `exit-code` in a later step to act on the result yourself.
+The Action completes the `check` step whatever the check decides. The job fails in a later step when
+`fail-on-error` is `true` and `exit-code` is not `0`; read `exit-code` in a later step to act on the
+result yourself. The one exception: when `uvx` cannot install the package (for example a release that
+is not on the index yet), the `check` step fails at once, even with `fail-on-error: "false"`, because
+no check ran.
 
 ## Exit codes
 

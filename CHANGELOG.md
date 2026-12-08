@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- When `uvx` cannot install the package (a release not on the index yet, a bad `install-from` spec), the
+  `check` step now fails with an error annotation, even with `fail-on-error: "false"`. Before, the job
+  passed and only warned "push skipped: opencomplai check wrote no artifact".
+
 ## 1.1.1
 
 Points the Action at opencomplai 0.20.0.
