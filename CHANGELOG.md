@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.1.2
+
+Still runs opencomplai 0.20.0.
 
 - When `uvx` cannot install the package (a release not on the index yet, a bad `install-from` spec), the
   `check` step now fails with an error annotation, even with `fail-on-error: "false"`. Before, the job
