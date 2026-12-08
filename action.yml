@@ -11,7 +11,7 @@ inputs:
     default: system-manifest.json
   version:
     description: Exact opencomplai release to install through uvx (pinned with ==).
-    default: "0.19.0"
+    default: "0.20.0"
   install-from:
     description: Path or package spec that replaces the pinned release (for testing a checkout).
     default: ""
@@ -76,6 +76,11 @@ runs:
   using: composite
   steps:
     - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+      with:
+        # The Action installs one pinned package with uvx. A cache keyed on the
+        # caller's lockfiles only warns when there are none and hashes every file
+        # in large repositories.
+        enable-cache: false
 
     - id: check
       shell: bash

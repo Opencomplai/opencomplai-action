@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1
+
+Points the Action at opencomplai 0.20.0.
+
+- Runs `opencomplai check` through `uvx`, pinned to `opencomplai==0.20.0`.
+- `setup-uv` runs without its cache: the Action no longer warns "No file matched" in repositories without Python
+  lockfiles, and no longer hashes every file of a large repository before the check.
+
 ## 1.1.0
 
 Points the Action at opencomplai 0.19.0 and adds publishing to the dashboard.
