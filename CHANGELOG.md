@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.3
+
+Points the Action at opencomplai 0.21.0.
+
+- Runs `opencomplai check` through `uvx`, pinned to `opencomplai==0.21.0`. With `with-gaps: "true"` (or
+  `--with-gaps` in `args`), the artifact now carries a `controls` block even without an evidence vault.
+
 ## 1.1.2
 
 Still runs opencomplai 0.20.0.
