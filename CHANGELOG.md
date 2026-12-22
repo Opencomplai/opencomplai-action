@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.4
+
+Points the Action at opencomplai 0.22.0.
+
+- Runs `opencomplai check` through `uvx`, pinned to `opencomplai==0.22.0`.
+
 ## 1.1.3
 
 Points the Action at opencomplai 0.21.0.
